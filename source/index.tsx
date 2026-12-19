@@ -6,6 +6,15 @@ import {clearDemo,isLocal} from './app/demo';
 import './app/globals.css';
 import './sandbox.css';
 
+// Direct links without fragments also work in messaging apps and in-app browsers.
+const link = new URL(window.location.href);
+const section = link.searchParams.get('admin');
+if(section && ['tarifs','recettes','commandes'].includes(section)){
+ if(!link.hash) link.hash=section;
+ link.searchParams.delete('admin');
+ try{window.history.replaceState(window.history.state,'',link.href)}
+ catch{if(!window.location.hash) window.location.hash=section}
+}
 function management(){return ['#tarifs','#recettes','#commandes'].includes(window.location.hash)}
 function App(){
  const [admin,setAdmin]=useState(management);
