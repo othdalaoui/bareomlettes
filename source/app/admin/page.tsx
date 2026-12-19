@@ -1,24 +1,18 @@
 'use client';
 
-import {demoApi} from '../demo';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import {demoApi,watchPrices} from '../demo';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import css from './Admin.module.css';
 import {Trash2} from 'lucide-react';
 import RecipeBook from './RecipeBook';
 import NewIngredient, {type CreateIngredient} from './NewIngredient';
-import {units, isIngredient, breadStyle, measure, type Base} from '../model';
+import {units, isIngredient, breadStyle, measure, getLine, makeSpec, type Base, type Order} from '../model';
 import {derive, type Tariff} from '../pricing';
 
 const statuses = ['Reçue', 'En cuisine', 'Prête', 'Retirée', 'Annulée'] as const;
 
 type Status = typeof statuses[number];
-type Product = { id: string; name: string; group: string; step: number; unit: string; price: number | null };
 type Draft = { step: string; buy: string; sell: string; unit: string };
-type Item = Omit<Product, 'id' | 'group'> & { id?:string; count: number; location: 'Pain' | 'Plat' };
-type Order = {
-  id: string; number: string; name: string; created: number; status: Status; total: number | null; test: boolean;
-  lines: { name: string; family: string; cook: string; bread?:string; items: Item[]; total: number | null }[];
-};
 type Menu = { bases:Base[]; owner: boolean; signedIn: boolean; revision: number; products: Tariff[]; orders: Order[] };
 const money = (v: number | null) => v === null ? 'Non chiffré' : v === 0 ? 'Offert' : v.toLocaleString('fr-FR', {minimumFractionDigits: 2, maximumFractionDigits: 6}) + ' DH';
 const qty = (v: number) => v.toLocaleString('fr-FR', {maximumFractionDigits: 4});
@@ -128,7 +122,22 @@ function errorMessage(e: unknown) {
 }
 async function request(body?:object):Promise<Menu>{return demoApi(body)}
 const active = (o: Order) => o.status !== 'Annulée' && o.status !== 'Retirée';
-export default function AdminPage() {
+function priceReport(next:Menu, before?:Menu) {
+  const count=next.bases.length;
+  const title=count===1?'1 recette recalculée':count+' recettes recalculées';
+  if (!before) return title+'.';
+  const changed=next.bases.filter(b=>{
+    const spec=makeSpec(b.id,next.bases);
+    return ['classique','fermier'].some(egg=>{
+      const item={...spec,egg};
+      return getLine(item,next.products,next.bases).total !== getLine(item,before.products,next.bases).total;
+    });
+  }).length;
+  if(!changed) return title+'. Les prix de vente restent identiques.';
+  return title+' · '+(changed===1?'1 recette change de prix.':changed+' recettes changent de prix.');
+}
+
+export default function AdminPage({leave}:{leave:RefObject<null|(()=>void)>}) {
   const [tab, setTab] = useState<'prices' | 'recipes' | 'orders'>('prices');
   useEffect(() => {
     const readTab = () => setTab(window.location.hash === '#recettes' ? 'recipes' : window.location.hash === '#commandes' ? 'orders' : 'prices');
@@ -157,10 +166,13 @@ export default function AdminPage() {
   const [fetchError, setFetchError] = useState('');
   const [orderError, setOrderError] = useState('');
   const [saved, setSaved] = useState(false);
+  const [report,setReport] = useState('');
+  const [editingRecipe,setEditingRecipe] = useState(false);
+  const leaveDialog=useRef<HTMLDialogElement>(null);
   const [saving, setSaving] = useState('');
   useEffect(() => {
     if (!saved) return;
-    const timeout = window.setTimeout(() => setSaved(false), 4000);
+    const timeout = window.setTimeout(() => setSaved(false), 8000);
     return () => window.clearTimeout(timeout);
   }, [saved]);
   const [loading, setLoading] = useState(false);
@@ -189,12 +201,15 @@ export default function AdminPage() {
       setMenu(prev => prev ? {...prev, orders: next.orders} : next);
     }
   }, [dirty, menu?.revision]);
-  const refresh = useCallback(async (discard = false) => {
+  const refresh = useCallback(async (discard = false, silent = false) => {
     const token = ++sequence.current;
-    setLoading(true);
+    if(!silent)setLoading(true);
     try {
       const data = await request();
-      if (token === sequence.current) accept(data, discard);
+      if (token === sequence.current) {
+        accept(data, discard);
+        return data;
+      }
     } catch (err) {
       if (token === sequence.current) setFetchError(errorMessage(err));
     } finally {
@@ -202,6 +217,14 @@ export default function AdminPage() {
     }
   }, [accept]);
   const owner = menu?.owner;
+  useEffect(()=>{
+    if(!owner || saving || editingRecipe || toRemove) return;
+    const update=()=>{void refresh(false,true)};
+    const stop=watchPrices(update);
+    // Recheck after a tab change or when an editor has just closed.
+    update();
+    return stop;
+  },[owner,refresh,editingRecipe,saving,toRemove,tab]);
   useEffect(() => {
     if (saving || owner === false || (owner && tab !== 'orders')) return;
     const first = window.setTimeout(() => void refresh(), 0);
@@ -258,11 +281,43 @@ export default function AdminPage() {
         action:'prices', revision: menu.revision, products: entries.map(({item:{id,unit,step,buyOverride,sellOverride}})=>({id,unit,step,buyOverride,sellOverride}))
       });
       accept(next, !id);
-      if (!id) {setSaved(true); setMode('all');}
+      if (!id) {
+        setReport(priceReport(next,menu));setSaved(true);setMode('all');
+      }
+      return true;
     } catch (err) {
       if (id) setOrderError(errorMessage(err));
       else {setPriceError(errorMessage(err)); void refresh();}
     } finally {setSaving('');}
+  }
+  const blocked=!!(invalid.length || saving || loading || conflict);
+  async function showRepriced(){
+    if(blocked)return;
+    if(dirty){
+      if(!await submit())return;
+    }else{
+      const next=await refresh();
+      if(!next)return;
+      setReport(priceReport(next));setSaved(true);
+    }
+    window.location.hash='recettes';
+    setTab('recipes');
+    window.scrollTo(0,0);
+  }
+  useLayoutEffect(()=>{
+    if(!dirty)return;
+    leave.current=()=>{
+      setTab('prices');
+      const dialog=leaveDialog.current;
+      if(dialog&&!dialog.open)dialog.showModal();
+    };
+    return ()=>{leave.current=null};
+  },[dirty,leave]);
+  async function saveAndReturn(){
+    if(!await submit())return;
+    leaveDialog.current?.close();
+    leave.current=null;
+    window.location.hash='carte';
   }
   const locked=!!(dirty||saving||conflict||loading);
   const affected=toRemove?menu?.bases.filter(b=>b.qty[toRemove.id]||b.qty['pain_'+toRemove.id])??[]:[];
@@ -313,10 +368,25 @@ export default function AdminPage() {
           </nav>
         </div>
         {fetchError && <div className={css.warning} role="alert">{fetchError} <button disabled={!!saving || loading} onClick={() => void refresh()}>Réessayer</button></div>}
+        <dialog ref={leaveDialog} className={css.removeDialog} aria-label="Tarifs en attente">
+          <h2>Tarifs en attente</h2>
+          <p>{priceError || (conflict ? 'Les tarifs ont changé dans un autre onglet. Vérifie tes saisies avant de continuer.' : invalid.length ? 'Corrige les valeurs signalées avant de revenir à la carte.' : 'Enregistre tes modifications pour appliquer les nouveaux prix aux recettes et au panier.')}</p>
+          <div className={css.actions}>
+            <button className={css.secondary} onClick={()=>leaveDialog.current?.close()}>Revoir les tarifs</button>
+            {!invalid.length&&!conflict&&<button className={css.applyPrice} disabled={blocked} onClick={()=>void saveAndReturn()}>Enregistrer et revenir</button>}
+          </div>
+        </dialog>
+        {tab==='recipes' && saved && <p role="status" className={css.calcReport}>{report}</p>}
+        {tab==='recipes' && !!dirty && !blocked && <div className={css.applyPreview}>
+          <span>Aperçu avec tes nouveaux tarifs. Enregistre-les pour mettre à jour la carte client.</span>
+          <button className={css.primary} onClick={()=>void submit()}>Enregistrer et recalculer</button>
+        </div>}
+        {tab==='recipes' && !!dirty && (invalid.length>0 || conflict) && <div role="alert" className={css.warning}>Prix provisoires. Vérifie les <a href="#tarifs">tarifs en attente</a> avant de les appliquer.</div>}
+        {tab==='recipes' && !!priceError && <div role="alert" className={css.warning}>{priceError}</div>}
         {tab === 'prices' ? <>
           <div className={css.rateIntro}>
             <div>
-              <p>Saisis ton tarif dans <strong>Mon prix / dose</strong>, puis touche <strong>Enregistrer</strong>. Il reste prioritaire.</p>
+              <p>Les recettes reprennent les tarifs de chaque dose. <strong>Mon prix / dose</strong> reste prioritaire sur le calcul automatique.</p>
               <details className={css.helpDetails}>
                 <summary>Comment fonctionne le prix automatique ?</summary>
                 <p>Le prix conseillé est égal au coût matière × 2,5, sans arrondi. L’affichage est limité à six décimales.</p>
@@ -324,7 +394,8 @@ export default function AdminPage() {
                 <p>Tu peux aussi saisir ton prix d’achat pour le lot indiqué. Un champ d’achat vide reprend la valeur de démonstration. Les mises à jour conservent tes prix manuels.</p>
               </details>
             </div>
-            <div><button className={css.secondary} disabled={!!saving || loading} onClick={()=>{setSaved(false);void refresh()}}>{loading ? 'Lecture…' : 'Relire les tarifs locaux'}</button>
+            <div><button className={css.applyPrice} disabled={blocked} onClick={()=>void showRepriced()}>{dirty?'Enregistrer et voir les prix':'Recalculer les recettes'}</button>
+              <button className={css.secondary} disabled={!!saving || loading} onClick={()=>{setSaved(false);void refresh()}}>{loading ? 'Lecture…' : 'Relire les tarifs locaux'}</button>
               {fresh>0 && <small aria-live="polite">Lu le {time(fresh)}</small>}
             </div>
           </div>
@@ -366,15 +437,15 @@ export default function AdminPage() {
           <div className={css.saveBar} data-pinned={!!(dirty || saving || priceError || saved || invalid.length)}>
             <div aria-live="polite" className={css.message}>
               {invalid.length ? <button className={css.errText} onClick={()=>{clearFilters();setMode('invalid');window.scrollTo({top:0,behavior:'smooth'})}}>À corriger — {invalid.map(p=>p.name).join(', ')}</button> :
-                priceError ? <span className={css.errText}>{priceError}</span> : saved ? 'Tarifs et doses enregistrés.' :
+                priceError ? <span className={css.errText}>{priceError}</span> : saved ? <span>{report} <a className={css.viewPrices} href="#recettes" onClick={()=>window.scrollTo(0,0)}>Voir les recettes</a></span> :
                   dirty ? dirty + (dirty > 1 ? ' articles modifiés' : ' article modifié') : shown.length + ' / ' + products.length + ' ingrédients'}
             </div>
             <div className={css.actions}>
               <button disabled={!dirty || !!saving || loading} className={css.secondary} onClick={resetEdits}>Annuler</button>
-              <button className={css.primary} disabled={!dirty || !!saving || !!invalid.length || conflict || loading} onClick={()=>void submit()}>{saving ? 'Enregistrement…' : 'Enregistrer'}</button>
+              <button className={css.primary} disabled={!dirty || !!saving || !!invalid.length || conflict || loading} onClick={()=>void submit()}>{saving ? 'Enregistrement…' : 'Enregistrer et recalculer'}</button>
             </div>
           </div>
-        </> : tab === 'recipes' ? <RecipeBook bases={menu.bases} tariffs={entries.map(e=>e.item)} locked={locked} commit={commit}/> : <>
+        </> : tab === 'recipes' ? <RecipeBook onEditor={setEditingRecipe} bases={menu.bases} tariffs={entries.map(e=>e.item)} locked={locked} commit={commit}/> : <>
           <div className={css.sync}>
             <p>Actualisation automatique toutes les 10 s{fresh ? ' · ' + time(fresh) : ''}</p>
             <button className={css.secondary} disabled={!!saving || loading} onClick={()=>void refresh()}>{loading ? 'Actualisation…' : 'Actualiser'}</button>

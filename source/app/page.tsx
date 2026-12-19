@@ -1,5 +1,5 @@
 'use client';
-import {demoApi,uid} from './demo';
+import {demoApi,uid,watchPrices} from './demo';
 import {useEffect,useState,useRef, type CSSProperties} from 'react';
 import {ShoppingBag,Heart,ReceiptText,RotateCcw,ChevronDown,Trash2,Check,Pencil,Plus,Minus,Store,X} from 'lucide-react';
 import {defaults,byId,bases as initialBases,breads,breadName,breadStyle,adaptSpec,initialSpec,cooking,families,getLine,makeSpec,dh,measure,addPrices,productGroups,type Spec,type State,type Product,type Recipe,type Line} from './model';
@@ -76,14 +76,9 @@ export default function Home(){
  useEffect(()=>{
   const reloadCard=()=>{ if(!['#tarifs','#recettes','#commandes'].includes(location.hash)) refresh() };
   refresh();
-  window.addEventListener('focus',reloadCard);
+  const stop=watchPrices(reloadCard);
   window.addEventListener('hashchange',reloadCard);
-  window.addEventListener('storage',reloadCard);
-  return ()=>{
-   window.removeEventListener('focus',reloadCard);
-   window.removeEventListener('hashchange',reloadCard);
-   window.removeEventListener('storage',reloadCard);
-  };
+  return ()=>{stop();window.removeEventListener('hashchange',reloadCard)};
  },[]);
  useEffect(()=>{if(!['orders','success','cart'].includes(modal))return;const timer=setInterval(()=>{if(!busy&&!document.hidden)refresh()},12000);return()=>clearInterval(timer)},[modal,busy]);
  async function act(data:object,done:(result:Payload)=>void){
@@ -220,11 +215,12 @@ export default function Home(){
  </form></>}
  {modal==='saved'&&<><h2>Mes recettes</h2>
  {recipes.length===0?<><p>Compose ton plat, donne-lui un nom et retrouve-le ici.</p><button className="primary" onClick={prepareSave}>Nommer ma composition</button></>:<p>Touche une recette pour la reprendre ou la modifier.</p>}
- {recipes.map(r=><div key={r.id} className="fav">
+ {recipes.map(r=>{const favorite=getLine(r.spec,products,bases);return <div key={r.id} className="fav">
  <button className="option" onClick={()=>{load(r.spec,r);window.scrollTo(0,0);alertUser(r.adjusted?'La carte a changé. Vérifie ta composition.':'Recette chargée')}}>
- <div><b>{r.name}</b><small>{families[byId(r.spec.base,bases).group]} · {r.spec.eggs} œuf{r.spec.eggs>1?'s':''} · {getLine(r.spec,products,bases).cook}{r.adjusted?' · Composition à vérifier':''}</small></div></button>
+ <div><b>{r.name}</b><small>{families[byId(r.spec.base,bases).group]} · {r.spec.eggs} œuf{r.spec.eggs>1?'s':''} · {favorite.cook}{r.adjusted?' · Composition à vérifier':''}</small></div>
+ <strong className="favoritePrice">{price(favorite.total)}</strong></button>
  <button className="del" aria-label={'Supprimer '+r.name} onClick={()=>{setRemove(r);open('delete')}}><Trash2 size={18}/></button>
- </div>)}</>}
+ </div>})}</>}
  {modal==='delete'&&remove&&<><h2>Supprimer la recette ?</h2><p>« {remove.name} » disparaîtra de tes recettes enregistrées.</p><div className="buttons"><button className="secondary" onClick={()=>open('saved')}>Annuler</button><button disabled={busy} className="primary" onClick={()=>act({action:'remove',id:remove.id},()=>{if(saved?.id===remove.id)setSaved(null);draft.current={};open('saved')})}>Supprimer</button></div></>}
  {modal==='reset'&&<><h2>Revenir à la recette de départ ?</h2><p>Tu retrouveras les doses prévues pour « {base.name} ». Tes recettes enregistrées seront conservées.</p><div className="buttons"><button className="secondary" onClick={close}>Annuler</button><button className="primary" onClick={()=>load(makeSpec(base.id,bases))}>Réinitialiser</button></div></>}
  {modal==='cart'&&<><div className="cartHead"><h2>Mon panier</h2>{cart.length>0&&<div className="totalLine" aria-live="polite"><span>Total du panier</span><strong>{showPrice(total)}</strong></div>}</div>

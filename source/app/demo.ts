@@ -15,9 +15,26 @@ let persistent=true;
 try{localStorage.getItem(KEY)}catch{persistent=false}
 export function isLocal(){return persistent}
 function read():Data{
- if(!persistent)return memory?structuredClone(memory):fresh();
- const raw=localStorage.getItem(KEY);
- return raw?JSON.parse(raw):fresh()
+ const raw=persistent?localStorage.getItem(KEY):null;
+ const db:Data=raw?JSON.parse(raw):!persistent&&memory?structuredClone(memory):fresh();
+ // Unit prices are derived, never authoritative. Historical orders retain their snapshots.
+ db.products=db.products.map(derive);
+ return db;
+}
+// A restored mobile page may not receive a storage event while it is suspended.
+export function watchPrices(onRefresh:()=>void) {
+ const resume=()=>{ if(!document.hidden) onRefresh() };
+ const storage=(e:StorageEvent)=>{if(e.key===KEY||e.key===null)resume()};
+ window.addEventListener('storage',storage);
+ window.addEventListener('focus',resume);
+ window.addEventListener('pageshow',resume);
+ document.addEventListener('visibilitychange',resume);
+ return ()=>{
+  window.removeEventListener('storage',storage);
+  window.removeEventListener('focus',resume);
+  window.removeEventListener('pageshow',resume);
+  document.removeEventListener('visibilitychange',resume);
+ }
 }
 function store(db:Data){
  if(!persistent){memory=db;return}

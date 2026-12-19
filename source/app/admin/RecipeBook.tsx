@@ -11,6 +11,7 @@ type Props = {
   bases:Base[];
   tariffs:Tariff[];
   locked:boolean;
+  onEditor:(open:boolean)=>void;
   commit:(change:Change)=>Promise<void>;
 };
 const services = ['Au choix', 'Petit-déjeuner', 'Déjeuner', 'Goûter'];
@@ -80,7 +81,7 @@ function Ingredients({draft,tariffs,change}:{draft:Base; tariffs:Tariff[]; chang
   </section>;
 }
 
-export default function RecipeBook({bases,tariffs,locked,commit}:Props) {
+export default function RecipeBook({bases,tariffs,locked,commit,onEditor}:Props) {
   const [term,setTerm]=useState('');
   const [draft,setDraft]=useState<Base|null>(null);
   const [remove,setRemove]=useState<Base|null>(null);
@@ -90,6 +91,11 @@ export default function RecipeBook({bases,tariffs,locked,commit}:Props) {
   const dialog=useRef<HTMLDialogElement>(null);
   const initial=useRef('');
   const open=!!(draft||remove);
+  useEffect(()=>{
+    if(!open) return;
+    onEditor(true);
+    return ()=>onEditor(false);
+  },[open,onEditor]);
   const dirty=draft!==null && JSON.stringify(draft)!==initial.current;
   useEffect(()=>{
     if(!open) return;
@@ -143,15 +149,16 @@ export default function RecipeBook({bases,tariffs,locked,commit}:Props) {
       setError(e instanceof Error ? e.message : 'Impossible d’enregistrer. Tes modifications restent disponibles.');
     }finally{setBusy(false)}
   }
+  const personalized=tariffs.filter(t=>t.buyOverride!=null||t.sellOverride!=null).length;
+  const fixed=tariffs.filter(t=>t.sellOverride!=null).length;
   const shown=bases.filter(b=>fold([b.name,b.service,families[b.group]].join(' ')).includes(fold(term)));
   const estimate=draft && totals(draft,tariffs,draft.egg??'classique');
   const breads=tariffs.filter(p=>p.group==='Pains' && (draft?.group!==0 || p.id!=='sandwich'));
   return <div className={css.book}>
     <div className={css.intro}>
-      <p>{bases.length} recette{bases.length===1?'':'s'} à la carte. Les montants suivent les doses et les prix de chaque ingrédient.</p>
+      <p>Prix des {bases.length} recette{bases.length===1?'':'s'} avec les tarifs de ce navigateur. <a href="#tarifs">{personalized ? personalized+' article'+(personalized===1?' personnalisé':'s personnalisés') : 'Tarifs de démonstration'}</a>{fixed>0&&' · '+fixed+' prix de vente fixé'+(fixed>1?'s':'')+' par dose'}</p>
       <button type="button" className={css.primary} disabled={locked||busy} onClick={()=>edit(blank(tariffs))}><Plus size={18}/>Nouvelle recette</button>
     </div>
-    {locked && !busy && <p className={css.warning}>L’aperçu inclut tes changements. Enregistre ou annule les modifications dans <a href="#tarifs">Tarifs</a> avant de modifier la carte.</p>}
     <input className={css.search} type="search" value={term} placeholder="Rechercher une recette ou un service" aria-label="Rechercher une recette ou un service" onChange={e=>setTerm(e.target.value)}/>
     {!!notice && <p className={css.notice} role="status">{notice}</p>}
     {!shown.length && <div className={css.empty}>{bases.length?'Aucune recette trouvée.':'Ajoute ta première recette pour la proposer aux clients.'}</div>}
