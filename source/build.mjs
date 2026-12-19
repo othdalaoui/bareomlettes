@@ -1,0 +1,15 @@
+import {build} from 'vite';
+import react from '@vitejs/plugin-react';
+import {readFileSync as read,writeFileSync as write, mkdirSync} from 'node:fs';
+const file=p=>read(p,'utf8');
+const url=(p,mime)=>'data:'+mime+';base64,'+read(p).toString('base64');
+const licenses=['react','react-dom','scheduler','lucide-react'].map(name=>name+'\n'+file('node_modules/'+name+'/LICENSE')).join('\n\n').replaceAll('--','–');
+const photo=url('images/cuissons.webp','image/webp');
+const icon=url('images/favicon.svg','image/svg+xml');
+const clientCSS=['menu','order','carte'].map(n=>file('app/'+n+'.css')).join('\n').replaceAll('__PHOTO_DATA__',photo);
+const result=await build({configFile:false,plugins:[react()],publicDir:false,define:{'process.env.NODE_ENV':'"production"'},build:{write:false,lib:{entry:'index.tsx',name:'Omelettes',formats:['iife']},minify:true,sourcemap:false,target:'es2020'}});
+const output=(Array.isArray(result)?result[0]:result).output;
+const js=output.find(o=>o.type==='chunk').code.replaceAll('__ICON_DATA__',icon).replaceAll('__CLIENT_CSS__',()=>clientCSS.replaceAll('\\','\\\\').replaceAll('"','\\"').replaceAll("'","\\'").replace(/\n/g,' ')).replace(/<\/script/gi,'<\\/script');
+const css=output.filter(o=>o.fileName.endsWith('.css')).map(o=>o.source).join('\n');
+mkdirSync('dist',{recursive:true});
+write('dist/index.html',`<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#143e30"><meta name="robots" content="noindex,nofollow"><meta name="description" content="Compose une mkila ou une omelette et teste le panier et les tarifs. Démonstration locale."><title>Le Bar à Omelettes · Démonstration</title><link rel="icon" href="${icon}"><style>${css}</style></head><body><div id="root"></div><noscript>Active JavaScript pour tester la carte.</noscript><script>${js}</script></body><!-- ${licenses} --></html>`);

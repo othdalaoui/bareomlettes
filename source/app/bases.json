@@ -1,0 +1,490 @@
+[
+  {
+    "name": "Tomate, ail et herbes",
+    "service": "Au choix",
+    "group": 0,
+    "id": 8,
+    "eggs": 2,
+    "bread": "rond",
+    "qty": {
+      "tomate": 5,
+      "ail": 1,
+      "persil": 1,
+      "coriandre": 1,
+      "epices": 1,
+      "oliveoil": 1
+    }
+  },
+  {
+    "name": "Taktouka au poivron vert",
+    "service": "Au choix",
+    "group": 0,
+    "id": 9,
+    "eggs": 2,
+    "bread": "rond",
+    "qty": {
+      "tomate": 5,
+      "ail": 1,
+      "persil": 1,
+      "coriandre": 1,
+      "oignon": 2,
+      "poivron": 3,
+      "epices": 1,
+      "oliveoil": 1
+    }
+  },
+  {
+    "name": "Khlii à la tomate",
+    "service": "Au choix",
+    "group": 0,
+    "id": 10,
+    "eggs": 2,
+    "bread": "rond",
+    "qty": {
+      "tomate": 5,
+      "ail": 1,
+      "persil": 1,
+      "coriandre": 1,
+      "khlii": 3,
+      "epices": 1
+    }
+  },
+  {
+    "name": "Jben et olives vertes",
+    "service": "Au choix",
+    "group": 0,
+    "id": 11,
+    "eggs": 2,
+    "bread": "rond",
+    "qty": {
+      "tomate": 5,
+      "ail": 1,
+      "persil": 1,
+      "coriandre": 1,
+      "olives": 2,
+      "jben": 2,
+      "epices": 1,
+      "oliveoil": 1
+    }
+  },
+  {
+    "name": "Pommes de terre et oignon",
+    "service": "Au choix",
+    "group": 0,
+    "id": 12,
+    "eggs": 2,
+    "bread": "rond",
+    "qty": {
+      "tomate": 5,
+      "ail": 1,
+      "persil": 1,
+      "coriandre": 1,
+      "oignon": 2,
+      "patates": 3,
+      "epices": 1,
+      "oliveoil": 1
+    }
+  },
+  {
+    "name": "Champignons et mozzarella",
+    "service": "Au choix",
+    "group": 0,
+    "id": 13,
+    "eggs": 2,
+    "bread": "rond",
+    "qty": {
+      "tomate": 5,
+      "ail": 1,
+      "persil": 1,
+      "coriandre": 1,
+      "champignons": 3,
+      "mozzarella": 2,
+      "epices": 1,
+      "oliveoil": 1
+    }
+  },
+  {
+    "name": "Boulettes de kefta",
+    "service": "Au choix",
+    "group": 0,
+    "id": 14,
+    "eggs": 2,
+    "bread": "rond",
+    "qty": {
+      "tomate": 5,
+      "ail": 1,
+      "persil": 1,
+      "coriandre": 1,
+      "oignon": 2,
+      "kefta": 3,
+      "epices": 1,
+      "oliveoil": 1
+    }
+  },
+  {
+    "name": "Merguez et poivron",
+    "service": "Au choix",
+    "group": 0,
+    "id": 15,
+    "eggs": 2,
+    "bread": "rond",
+    "qty": {
+      "tomate": 5,
+      "ail": 1,
+      "persil": 1,
+      "coriandre": 1,
+      "poivron": 3,
+      "merguez": 3,
+      "epices": 1,
+      "oliveoil": 1
+    }
+  },
+  {
+    "name": "Thon et olives vertes",
+    "service": "Au choix",
+    "group": 0,
+    "id": 16,
+    "eggs": 2,
+    "bread": "rond",
+    "qty": {
+      "tomate": 5,
+      "ail": 1,
+      "persil": 1,
+      "coriandre": 1,
+      "olives": 2,
+      "thon": 3,
+      "epices": 1,
+      "oliveoil": 1
+    }
+  },
+  {
+    "name": "Poulet au poivron",
+    "service": "Au choix",
+    "group": 0,
+    "id": 17,
+    "eggs": 2,
+    "bread": "rond",
+    "qty": {
+      "tomate": 5,
+      "ail": 1,
+      "persil": 1,
+      "coriandre": 1,
+      "oignon": 2,
+      "poivron": 3,
+      "poulet": 3,
+      "epices": 1,
+      "oliveoil": 1
+    }
+  },
+  {
+    "name": "Dinde fumée et cheddar",
+    "service": "Au choix",
+    "group": 0,
+    "id": 18,
+    "eggs": 2,
+    "bread": "rond",
+    "qty": {
+      "tomate": 5,
+      "ail": 1,
+      "persil": 1,
+      "coriandre": 1,
+      "dinde": 3,
+      "cheddar": 2,
+      "epices": 1,
+      "oliveoil": 1
+    }
+  },
+  {
+    "name": "Crevettes à l’ail",
+    "service": "Au choix",
+    "group": 0,
+    "id": 19,
+    "eggs": 2,
+    "bread": "rond",
+    "qty": {
+      "tomate": 5,
+      "ail": 1,
+      "persil": 1,
+      "coriandre": 1,
+      "crevettes": 3,
+      "epices": 1,
+      "oliveoil": 1
+    }
+  },
+  {
+    "name": "Nature",
+    "service": "Petit-déjeuner",
+    "group": 1,
+    "id": 21,
+    "eggs": 2,
+    "bread": "rond",
+    "qty": {
+      "epices": 1,
+      "huile": 1
+    }
+  },
+  {
+    "name": "Gouda",
+    "service": "Petit-déjeuner",
+    "group": 1,
+    "id": 22,
+    "eggs": 2,
+    "bread": "rond",
+    "qty": {
+      "gouda": 2,
+      "epices": 1,
+      "huile": 1
+    }
+  },
+  {
+    "name": "Champignons",
+    "service": "Petit-déjeuner",
+    "group": 1,
+    "id": 23,
+    "eggs": 2,
+    "bread": "rond",
+    "qty": {
+      "champignons": 3,
+      "epices": 1,
+      "huile": 1
+    }
+  },
+  {
+    "name": "Khlii",
+    "service": "Petit-déjeuner",
+    "group": 1,
+    "id": 24,
+    "eggs": 2,
+    "bread": "rond",
+    "qty": {
+      "khlii": 3,
+      "epices": 1,
+      "huile": 1
+    }
+  },
+  {
+    "name": "Dinde fumée",
+    "service": "Petit-déjeuner",
+    "group": 1,
+    "id": 25,
+    "eggs": 2,
+    "bread": "rond",
+    "qty": {
+      "dinde": 3,
+      "epices": 1,
+      "huile": 1
+    }
+  },
+  {
+    "name": "Saumon fumé",
+    "service": "Petit-déjeuner",
+    "group": 1,
+    "id": 26,
+    "eggs": 2,
+    "bread": "rond",
+    "qty": {
+      "saumon": 3,
+      "epices": 1,
+      "huile": 1
+    }
+  },
+  {
+    "name": "Nature",
+    "service": "Déjeuner",
+    "group": 1,
+    "id": 27,
+    "eggs": 3,
+    "bread": "rond",
+    "qty": {
+      "epices": 1,
+      "huile": 1
+    }
+  },
+  {
+    "name": "Saucisses de bœuf",
+    "service": "Déjeuner",
+    "group": 1,
+    "id": 28,
+    "eggs": 3,
+    "bread": "rond",
+    "qty": {
+      "merguez": 3,
+      "epices": 1,
+      "huile": 1
+    }
+  },
+  {
+    "name": "Thon égoutté",
+    "service": "Déjeuner",
+    "group": 1,
+    "id": 29,
+    "eggs": 3,
+    "bread": "rond",
+    "qty": {
+      "thon": 3,
+      "epices": 1,
+      "huile": 1
+    }
+  },
+  {
+    "name": "Viande hachée",
+    "service": "Déjeuner",
+    "group": 1,
+    "id": 30,
+    "eggs": 3,
+    "bread": "rond",
+    "qty": {
+      "kefta": 3,
+      "epices": 1,
+      "huile": 1
+    }
+  },
+  {
+    "name": "Nature",
+    "service": "Goûter",
+    "group": 1,
+    "id": 31,
+    "eggs": 1,
+    "bread": "rond",
+    "qty": {
+      "epices": 1,
+      "huile": 1
+    }
+  },
+  {
+    "name": "Jben",
+    "service": "Goûter",
+    "group": 1,
+    "id": 32,
+    "eggs": 1,
+    "bread": "rond",
+    "qty": {
+      "jben": 2,
+      "epices": 1,
+      "huile": 1
+    }
+  },
+  {
+    "name": "Gouda",
+    "service": "Goûter",
+    "group": 1,
+    "id": 33,
+    "eggs": 1,
+    "bread": "rond",
+    "qty": {
+      "gouda": 2,
+      "epices": 1,
+      "huile": 1
+    }
+  },
+  {
+    "name": "Brie",
+    "service": "Goûter",
+    "group": 1,
+    "id": 34,
+    "eggs": 1,
+    "bread": "rond",
+    "qty": {
+      "brie": 2,
+      "epices": 1,
+      "huile": 1
+    }
+  },
+  {
+    "name": "Bleu",
+    "service": "Goûter",
+    "group": 1,
+    "id": 35,
+    "eggs": 1,
+    "bread": "rond",
+    "qty": {
+      "bleu": 2,
+      "epices": 1,
+      "huile": 1
+    }
+  },
+  {
+    "name": "Champignons et gouda",
+    "service": "Petit-déjeuner",
+    "group": 1,
+    "id": 37,
+    "eggs": 2,
+    "bread": "rond",
+    "qty": {
+      "champignons": 3,
+      "gouda": 2,
+      "epices": 1,
+      "huile": 1
+    }
+  },
+  {
+    "name": "Viande hachée et gouda",
+    "service": "Déjeuner",
+    "group": 1,
+    "id": 38,
+    "eggs": 3,
+    "bread": "rond",
+    "qty": {
+      "kefta": 3,
+      "gouda": 2,
+      "epices": 1,
+      "huile": 1
+    }
+  },
+  {
+    "name": "Dinde fumée et cheddar",
+    "service": "Déjeuner",
+    "group": 1,
+    "id": 39,
+    "eggs": 3,
+    "bread": "rond",
+    "qty": {
+      "dinde": 3,
+      "cheddar": 2,
+      "epices": 1,
+      "huile": 1
+    }
+  },
+  {
+    "name": "Poulet et champignons",
+    "service": "Déjeuner",
+    "group": 1,
+    "id": 40,
+    "eggs": 3,
+    "bread": "rond",
+    "qty": {
+      "champignons": 3,
+      "poulet": 3,
+      "epices": 1,
+      "huile": 1
+    }
+  },
+  {
+    "name": "Saumon fumé et jben",
+    "service": "Déjeuner",
+    "group": 1,
+    "id": 41,
+    "eggs": 3,
+    "bread": "rond",
+    "qty": {
+      "saumon": 3,
+      "jben": 2,
+      "epices": 1,
+      "huile": 1
+    }
+  },
+  {
+    "name": "Dinde fumée et gouda",
+    "service": "Goûter",
+    "group": 1,
+    "id": 42,
+    "eggs": 1,
+    "bread": "rond",
+    "qty": {
+      "dinde": 3,
+      "gouda": 2,
+      "epices": 1,
+      "huile": 1
+    }
+  }
+]
